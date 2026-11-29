@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>บัญชีภาษี 2568</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#f5f1e8;--sf:#fffdf8;--tx:#1d2a24;--mu:#6b7a72;--ln:#e2dccb;--ac:#1f5c46;--ac2:#e7f0ea;--in:#1f7a4d;--out:#b4472f;--wn:#c98a1b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--sf:#1b2621;--tx:#eaf0ec;--mu:#92a39a;--ln:#2c3a33;--ac:#5fc496;--ac2:#22352c;--in:#5fc496;--out:#f08a6e;--wn:#e5b04a;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font-family:'Noto Sans Thai',system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{flex:1;overflow-y:auto;padding:14px 14px 90px}
+header h1{font-size:19px}header p{color:var(--mu);font-size:12px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;padding:12px 0;background:none;border:0;color:var(--mu);font:inherit;font-size:13px}
+nav button.on{color:var(--ac);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.chip{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;font-size:13px}
+.chip.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--tx);font:inherit}
+.row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln);width:100%;background:none;border-left:0;border-right:0;border-top:0;color:var(--tx);font:inherit;text-align:left}
+.row .m{flex:1;min-width:0}.row .d{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:11px;color:var(--mu);margin-top:2px}
+.amt{font-weight:700;white-space:nowrap}.in{color:var(--in)}.out{color:var(--out)}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--ac2);color:var(--ac)}
+.tag.no{background:transparent;border:1px dashed var(--wn);color:var(--wn)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{font-size:13px;color:var(--mu);font-weight:600;margin-bottom:8px}
+.big{font-size:28px;font-weight:700}
+.kv{display:flex;justify-content:space-between;padding:5px 0;font-size:14px}.kv b{font-weight:600}
+.bar{height:6px;background:var(--ln);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.sheet{position:fixed;inset:0;background:#0006;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));max-height:85%;overflow-y:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.grid button{padding:12px 8px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;font-size:13px}
+.grid button.on{border-color:var(--ac);background:var(--ac2);font-weight:700}
+.btn{width:100%;padding:12px;border-radius:12px;border:0;background:var(--ac);color:var(--bg);font:inherit;font-weight:700;margin-top:6px}
+label.ck{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0}label.ck input{width:auto}
+.f{margin-bottom:10px}.f span{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+.note{font-size:12px;color:var(--mu);line-height:1.5}
+</style></head><body>
+<main id="app"></main>
+<nav><button data-t="list">รายการ</button><button data-t="sum">สรุปภาษี</button><button data-t="chk">ความครบถ้วน</button><button data-t="set">ตั้งค่า</button></nav>
+<script>
+function linesFromItems(items){
+ const a=items.filter(i=>i.str&&i.str.trim()).map(i=>({x:i.transform[4],y:i.transform[5],s:i.str})).sort((p,q)=>q.y-p.y);
+ const out=[];let cur=[],cy=null;
+ for(const i of a){if(cy===null||cy-i.y>5){if(cur.length)out.push(cur);cur=[];cy=i.y}cur.push(i)}
+ if(cur.length)out.push(cur);
+ return out.map(r=>r.sort((p,q)=>p.x-q.x).map(i=>i.s).join(' '));
+}
+function parseLines(lines){
+ const rx=/^(\d\d)\/(\d\d)\/(\d\d)\s+(\d\d:\d\d)\s+(\S+)\s+(\S+)\s+(.*)$/,nm=/[\d,]+\.\d\d/g,num=s=>parseFloat(s.replace(/,/g,''));
+ const rows=[];let prev=null,open=null,bad=0,acct='',st='',en='';
+ for(const L of lines){
+  let m=L.match(/BROUGHT FORWARD\)\s*([\d,]+\.\d\d)/);if(m){prev=num(m[1]);if(open===null)open=prev;continue}
+  m=L.match(/(\d\d)\/(\d\d)\/(\d{4})\s*-\s*(\d\d)\/(\d\d)\/(\d{4})/);if(m&&!st){st=m[3]+'-'+m[2]+'-'+m[1];en=m[6]+'-'+m[5]+'-'+m[4]}
+  m=L.match(/\d{3}-\d{6}-\d/);if(m&&!acct)acct=m[0];
+  m=L.trim().match(rx);if(!m)continue;
+  const rest=m[7];nm.lastIndex=0;const a=nm.exec(rest),b=nm.exec(rest);
+  if(!a||!b){bad++;continue}
+  const amt=num(a[0]),bal=num(b[0]),s=rest.slice(b.index+b[0].length).trim();
+  let k='?';
+  if(prev!==null){if(Math.abs(prev+amt-bal)<.005)k='in';else if(Math.abs(prev-amt-bal)<.005)k='out'}
+  if(k==='?')bad++;
+  prev=bal;
+  const d='20'+m[3]+'-'+m[2]+'-'+m[1];
+  rows.push({id:[d,m[4],k,amt,bal].join('|'),d,t:m[4],k,a:amt,b:bal,s});
+ }
+ return{rows,open,close:prev,bad,acct,st,en};
+}
+let TX=[];
+const CATS={
+ i_biz:['รายได้ขายของ/ธุรกิจ 40(8)','in'],i_sal:['เงินเดือน 40(1)','in'],i_free:['รับจ้าง/ฟรีแลนซ์ 40(2)','in'],i_rent:['ค่าเช่า 40(5)','in'],i_int:['ดอกเบี้ย 40(4)','in'],i_oth:['รายได้อื่น','in'],
+ e_cogs:['ต้นทุนสินค้า/วัตถุดิบ','ex'],e_ship:['ค่าขนส่ง/แพ็คของ','ex'],e_ad:['ค่าโฆษณา/แพลตฟอร์ม','ex'],e_util:['น้ำ ไฟ โทรศัพท์ เน็ต','ex'],e_rent:['ค่าเช่าที่','ex'],e_wage:['ค่าจ้าง/พนักงาน','ex'],e_int:['ดอกเบี้ยเงินกู้ธุรกิจ','ex'],e_oth:['ค่าใช้จ่ายอื่นในกิจการ','ex'],
+ a_life:['เบี้ยประกันชีวิต','al'],a_fund:['กองทุน RMF/SSF/ThaiESG','al'],a_ss:['ประกันสังคม','al'],a_don:['เงินบริจาค','al'],a_home:['ดอกเบี้ยบ้าน','al'],
+ s_own:['โอนบัญชีตัวเอง','sk'],s_pers:['ส่วนตัว (ไม่หัก)','sk'],s_loan:['ชำระเงินกู้/เงินต้น','sk'],s_na:['ไม่เกี่ยวข้อง','sk']};
+const GRP={in:['รายรับ',['in','sk']],out:['จ่าย',['ex','al','sk']]};
+const MN=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const key=r=>r.k+':'+r.s.replace(/^(โอนไป|รับโอนจาก|Transfer from)\s*/,'').replace(/^[\d,.]+\s+/,'').trim();
+const prep=()=>TX.forEach(r=>{r.i=r.id;r.key=key(r)});
+const AUTO=[[/ภาวิณีย์|ภาวินีย์|PHAWINEE/,'s_own'],[/FWDLIFE/,'a_life'],[/ชำระเงินกู้/,'s_loan'],[/ช้อปปี้เพย์|SHOPEEPAY|LINE PAY|เพอร์เพิล/i,'i_biz']];
+let S={cls:{},auto:{},files:{},cfg:{rate:60,spouse:0,kids:0,par:0,extra:0,method:'flat'}};
+try{const x=localStorage.getItem('tax68b');if(x)S=JSON.parse(x);TX=JSON.parse(localStorage.getItem('tax68btx')||'[]')}catch(e){}
+prep();
+const autoApply=rows=>rows.forEach(r=>{if(S.cls[r.i])return;for(const[a,c]of AUTO){if(!a.test(r.s))continue;const t=CATS[c][1];if(c==='s_own'||(t==='in'&&r.k==='in')||(t!=='in'&&r.k==='out')){S.cls[r.i]=c;S.auto[r.i]=1;break}}});
+const saveTx=()=>{try{localStorage.setItem('tax68btx',JSON.stringify(TX.map(({id,d,t,k,a,b,s})=>({id,d,t,k,a,b,s}))))}catch(e){}};
+const save=()=>{try{localStorage.setItem('tax68b',JSON.stringify(S))}catch(e){}};
+const B=n=>n.toLocaleString('th-TH',{maximumFractionDigits:0});const B2=n=>n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+let tab='list',F={m:0,f:'all',q:'',n:100};
+const $=s=>document.querySelector(s),app=$('#app');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+function list(){
+ if(!TX.length)return empty();
+ const q=F.q.toLowerCase();
+ const L=TX.filter(r=>(!F.m||+r.d.slice(5,7)===F.m)&&(F.f==='all'||(F.f==='un'?!S.cls[r.i]:F.f===r.k))&&(!q||r.s.toLowerCase().includes(q)||String(r.a).includes(q)));
+ const un=TX.filter(r=>!S.cls[r.i]).length;
+ let h=`<header><h1>บัญชีภาษี ปี 2568</h1><p>${B(TX.length)} รายการ · ยังไม่จัด ${B(un)}</p></header><button class="chip" id="up" style="margin-top:8px">⬆ อัปโหลด statement เพิ่ม</button><button class="chip" id="sv" style="margin:8px 0 0 6px">💾 บันทึกข้อมูล</button>
+ <div class="bar"><i style="width:${100-un/TX.length*100}%"></i></div>
+ <input id="q" placeholder="ค้นหาชื่อ / ยอดเงิน" value="${F.q}">
+ <div class="chips">${[['all','ทั้งหมด'],['un','ยังไม่จัด'],['in','เข้า'],['out','ออก']].map(([k,t])=>`<button class="chip ${F.f===k?'on':''}" data-f="${k}">${t}</button>`).join('')}</div>
+ <div class="chips">${[...Array(13).keys()].map(m=>`<button class="chip ${F.m===m?'on':''}" data-m="${m}">${m?MN[m]:'ทุกเดือน'}</button>`).join('')}</div>`;
+ h+=L.slice(0,F.n).map(r=>{const c=S.cls[r.i];return`<button class="row" data-i="${r.i}"><div class="m"><div class="d">${r.s}</div><div class="s">${+r.d.slice(8)} ${MN[+r.d.slice(5,7)]} · ${c?`<span class="tag">${S.auto[r.i]?'✨ ':''}${CATS[c][0]}</span>`:'<span class="tag no">แตะเพื่อเลือก</span>'}</div></div><div class="amt ${r.k}">${r.k==='in'?'+':'−'}${B2(r.a)}</div></button>`}).join('');
+ if(L.length>F.n)h+=`<button class="btn" id="more">แสดงเพิ่ม (เหลือ ${B(L.length-F.n)})</button>`;
+ if(!L.length)h+='<p class="note" style="padding:20px 0">ไม่พบรายการ</p>';
+ app.innerHTML=h;
+ $('#up').onclick=upSheet;$('#sv').onclick=saveSheet;const q2=$('#q');q2.oninput=e=>{F.q=e.target.value;F.n=100;const p=q2.selectionStart;list();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+ app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F.f=b.dataset.f;F.n=100;list()});
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{F.m=+b.dataset.m;F.n=100;list()});
+ app.querySelectorAll('.row').forEach(b=>b.onclick=()=>sheet(b.dataset.i));
+ const mo=$('#more');if(mo)mo.onclick=()=>{F.n+=200;const y=app.scrollTop;list();app.scrollTop=y};
+}
+function sheet(i){
+ const r=TX.find(x=>x.i===i),same=TX.filter(x=>x.key===r.key&&x.i!==i);let bulk=same.length>0;
+ const ks=GRP[r.k][1],ids=Object.keys(CATS).filter(c=>ks.includes(CATS[c][1]));
+ const d=document.createElement('div');d.className='sheet';
+ d.innerHTML=`<div><div class="d" style="font-weight:700">${r.s}</div><div class="${r.k} amt">${r.k==='in'?'+':'−'}${B2(r.a)} บาท</div><p class="note">${r.d}</p>
+ ${same.length?`<label class="ck"><input type="checkbox" id="bk" checked>ใช้กับรายการแบบเดียวกันอีก ${same.length} รายการ</label>`:''}
+ <div class="grid">${ids.map(c=>`<button data-c="${c}" class="${S.cls[i]===c?'on':''}">${CATS[c][0]}</button>`).join('')}</div>
+ ${S.cls[i]?'<button class="btn" data-c="" style="background:var(--out)">ล้างการเลือก</button>':''}</div>`;
+ d.onclick=e=>{if(e.target===d)d.remove()};
+ d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
+  const c=b.dataset.c,all=(d.querySelector('#bk')?.checked?[r,...same]:[r]);
+  all.forEach(x=>{if(c){S.cls[x.i]=c;delete S.auto[x.i]}else{delete S.cls[x.i];delete S.auto[x.i]}});
+  save();d.remove();const y=app.scrollTop;render();app.scrollTop=y});
+ document.body.appendChild(d);
+}
+function calc(mo){
+ const g={},c=mo?{...S.cfg,method:mo}:S.cfg;let inc={},ex=0,al={};
+ TX.forEach(r=>{const k=S.cls[r.i];if(!k)return;g[k]=(g[k]||0)+r.a});
+ Object.keys(CATS).forEach(k=>{const t=CATS[k][1];if(t==='in')inc[k]=g[k]||0;if(t==='ex')ex+=g[k]||0;if(t==='al')al[k]=g[k]||0});
+ const gross=Object.values(inc).reduce((a,b)=>a+b,0);
+ const e12=Math.min((inc.i_sal+inc.i_free)*.5,100000);
+ const e8=c.method==='actual'?Math.min(ex,inc.i_biz):inc.i_biz*c.rate/100;
+ const e5=inc.i_rent*.3,ded=e12+e8+e5,net=gross-ded;
+ const fam=60000+c.spouse*60000+c.kids*30000+c.par*30000;
+ const alw=fam+Math.min(al.a_life,100000)+Math.min(al.a_ss,9000)+al.a_fund+al.a_don+Math.min(al.a_home,100000)+c.extra;
+ const ti=Math.max(0,net-alw);
+ const BR=[[150000,0],[150000,.05],[200000,.1],[250000,.15],[250000,.2],[1000000,.25],[3000000,.3],[Infinity,.35]];
+ let t=0,rem=ti;for(const[w,p]of BR){const x=Math.min(rem,w);t+=x*p;rem-=x;if(rem<=0)break}
+ const assess=gross-inc.i_sal-inc.i_int,min=assess>=1800000?assess*.005:0;
+ return{inc,ex,gross,ded,net,alw,ti,t,min,tax:Math.max(t,min),un:TX.filter(r=>!S.cls[r.i]).length};
+}
+function sum(){
+ const x=calc();
+ app.innerHTML=`<header><h1>สรุปภาษี ปี 2568</h1><p>เงินได้ 1 ม.ค. – 31 ธ.ค. 2568 (ภ.ง.ด.90)</p></header><div style="height:12px"></div>
+ ${x.un?`<div class="card" style="border-color:var(--wn)"><h3>⚠ ยังไม่ได้จัดหมวด ${B(x.un)} รายการ</h3><p class="note">ตัวเลขด้านล่างนับเฉพาะรายการที่เลือกหมวดแล้ว</p></div>`:''}
+ <div class="card"><h3>ภาษีที่ต้องชำระโดยประมาณ</h3><div class="big">฿${B(x.tax)}</div>${x.min>x.t?'<p class="note">ใช้วิธี 0.5% ของเงินได้ เพราะมากกว่าวิธีปกติ</p>':''}</div>
+ ${(()=>{const a=calc('flat'),b=calc('actual'),w=a.tax<=b.tax?'flat':'actual',d=Math.abs(a.tax-b.tax);const bx=(t,x,k)=>`<div style="flex:1;padding:10px;border-radius:12px;border:2px solid ${w===k?'var(--ac)':'var(--ln)'};background:${w===k?'var(--ac2)':'transparent'}"><div class="note">${t}${w===k?' ✓ น้อยสุด':''}</div><div style="font-weight:700;font-size:20px">฿${B(x.tax)}</div><div class="note">หักค่าใช้จ่าย ${B(x.ded)}</div></div>`;return`<div class="card"><h3>เทียบวิธีหักค่าใช้จ่าย</h3><div style="display:flex;gap:8px">${bx('เหมา '+S.cfg.rate+'%',a,'flat')}${bx('ตามจริง',b,'actual')}</div><p class="note" style="margin-top:8px">${w==='flat'?'เหมาจ่าย':'ตามจริง'}จ่ายน้อยกว่า ฿${B(d)}${x.un?' · ค่าใช้จ่ายตามจริงยังนับไม่ครบ เพราะมี '+B(x.un)+' รายการที่ยังไม่จัดหมวด ตัวเลขอาจเปลี่ยนเมื่อจัดครบ':''}</p></div>`})()}
+ <div class="card"><h3>รายรับ</h3>${Object.entries(x.inc).filter(e=>e[1]).map(([k,v])=>`<div class="kv"><span>${CATS[k][0]}</span><b class="in">${B(v)}</b></div>`).join('')||'<p class="note">ยังไม่มี</p>'}<div class="kv" style="border-top:1px solid var(--ln)"><span>รวมเงินได้</span><b>${B(x.gross)}</b></div></div>
+ <div class="card"><h3>ค่าใช้จ่าย (ที่จัดหมวดไว้)</h3>${Object.keys(CATS).filter(k=>CATS[k][1]==='ex').map(k=>[k,TX.filter(r=>S.cls[r.i]===k).reduce((a,r)=>a+r.a,0)]).filter(e=>e[1]).map(([k,v])=>`<div class="kv"><span>${CATS[k][0]}</span><b class="out">${B(v)}</b></div>`).join('')||'<p class="note">ยังไม่มี</p>'}<div class="kv" style="border-top:1px solid var(--ln)"><span>รวมตามจริง</span><b>${B(x.ex)}</b></div></div>
+ <div class="card"><h3>คำนวณ</h3>
+ <div class="kv"><span>เงินได้รวม</span><b>${B(x.gross)}</b></div>
+ <div class="kv"><span>หักค่าใช้จ่าย (${S.cfg.method==='flat'?'เหมา '+S.cfg.rate+'%':'ตามจริง'})</span><b>−${B(x.ded)}</b></div>
+ <div class="kv"><span>หักลดหย่อน</span><b>−${B(x.alw)}</b></div>
+ <div class="kv"><span>เงินได้สุทธิ</span><b>${B(x.ti)}</b></div>
+ <div class="kv"><span>ภาษีวิธีปกติ</span><b>${B(x.t)}</b></div>
+ <div class="kv"><span>ภาษีวิธี 0.5%</span><b>${x.min?B(x.min):'ไม่เข้าเงื่อนไข'}</b></div></div>
+ <p class="note">เป็นการประมาณเพื่อช่วยเตรียมข้อมูล ไม่ใช่คำแนะนำทางภาษี ควรตรวจกับกรมสรรพากรหรือผู้เชี่ยวชาญก่อนยื่นจริง การยื่นปีภาษี 2568 เลยกำหนดแล้ว (เม.ย. 2569) อาจมีเงินเพิ่ม 1.5% ต่อเดือน</p>`;
+}
+function set(){
+ const c=S.cfg;
+ app.innerHTML=`<header><h1>ตั้งค่าการคำนวณ</h1></header><div style="height:12px"></div>
+ <div class="card"><div class="f"><span>วิธีหักค่าใช้จ่ายของรายได้ขายของ/ธุรกิจ</span><select id="mt"><option value="flat">เหมาจ่าย</option><option value="actual">ตามจริง (ใช้ยอดที่จัดหมวดไว้)</option></select></div>
+ <div class="f"><span>อัตราเหมา (%) — ขึ้นกับประเภทกิจการ</span><select id="rt">${[60,40,30].map(v=>`<option>${v}</option>`).join('')}</select></div></div>
+ <div class="card"><h3>ลดหย่อน (ตัวเอง 60,000 รวมให้แล้ว)</h3>
+ <div class="f"><span>คู่สมรสไม่มีเงินได้ (0/1)</span><input id="sp" type="number" min="0" max="1" value="${c.spouse}"></div>
+ <div class="f"><span>จำนวนบุตร (30,000/คน)</span><input id="kd" type="number" min="0" value="${c.kids}"></div>
+ <div class="f"><span>บิดามารดาที่เลี้ยงดู (30,000/คน)</span><input id="pr" type="number" min="0" max="4" value="${c.par}"></div>
+ <div class="f"><span>ลดหย่อนอื่นเพิ่มเอง (บาท)</span><input id="ex" type="number" min="0" value="${c.extra}"></div></div>
+ <button class="btn" id="rs" style="background:var(--out)">ล้างการจัดหมวดทั้งหมด</button><button class="btn" id="ra" style="background:var(--out)">ลบข้อมูล statement ทั้งหมด</button>`;
+ $('#ra').onclick=()=>{if(confirm('ลบข้อมูล statement ทั้งหมด?')){TX=[];S.cls={};S.auto={};S.files={};save();saveTx();tab='list';render()}};$('#mt').value=c.method;$('#rt').value=c.rate;
+ const up=()=>{S.cfg={method:$('#mt').value,rate:+$('#rt').value,spouse:+$('#sp').value||0,kids:+$('#kd').value||0,par:+$('#pr').value||0,extra:+$('#ex').value||0};save()};
+ app.querySelectorAll('input,select').forEach(e=>e.onchange=up);
+ $('#rs').onclick=()=>{if(confirm('ล้างการจัดหมวดทั้งหมด?')){S.cls={};S.auto={};S.init=1;save();tab='list';render()}};
+}
+function empty(){app.innerHTML=`<header><h1>บัญชีภาษี ปี 2568</h1><p>เริ่มจากอัปโหลด statement</p></header><div class="card" style="margin-top:16px;text-align:center;padding:28px 18px"><div style="font-size:40px">🧾</div><div style="font-weight:700;margin:8px 0">ยังไม่มีข้อมูล</div><p class="note">อัปโหลดไฟล์ PDF ใบแจ้งรายการบัญชี SCB ของปี 2568 (เลือกได้หลายไฟล์) ไฟล์ถูกอ่านในเครื่องคุณและไม่ถูกส่งไปที่ใด</p><button class="btn" id="up">⬆ อัปโหลด statement (PDF)</button><button class="btn" id="ld" style="background:var(--sf);color:var(--tx);border:1px solid var(--ln)">📂 เปิดไฟล์ save</button></div>`;$('#up').onclick=upSheet;$('#ld').onclick=openSave}
+function upSheet(){
+ const d=document.createElement('div');d.className='sheet';
+ d.innerHTML=`<div><div style="font-weight:700">อัปโหลด statement (PDF)</div><p class="note">ไฟล์ที่ซ้ำกับที่มีอยู่จะถูกข้ามอัตโนมัติ นับเฉพาะรายการปี 2568</p>
+ <div class="f" style="margin-top:10px"><span>รหัสผ่านไฟล์ (ถ้ามี)</span><input id="pw" type="password" autocomplete="off"></div>
+ <input id="fl" type="file" accept="application/pdf,.pdf" multiple><div id="lg" class="note" style="margin:10px 0;line-height:1.7"></div><button class="btn" id="go">อ่านไฟล์</button></div>`;
+ d.onclick=e=>{if(e.target===d){d.remove();render()}};document.body.appendChild(d);
+ const q=s=>d.querySelector(s),lg=q('#lg'),go=q('#go');
+ try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){lg.textContent='โหลดตัวอ่าน PDF ไม่สำเร็จ ลองรีเฟรช'}
+ go.onclick=async()=>{
+  const fs=[...q('#fl').files];if(!fs.length){lg.textContent='กรุณาเลือกไฟล์ก่อน';return}
+  go.disabled=true;lg.innerHTML='';const ex=new Set(TX.map(r=>r.id));
+  for(const f of fs){
+   lg.insertAdjacentHTML('beforeend',`<div>⏳ ${f.name}</div>`);const el=lg.lastChild;
+   try{
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),password:q('#pw').value||undefined}).promise;
+    const lines=[];for(let p=1;p<=pdf.numPages;p++){const tc=await(await pdf.getPage(p)).getTextContent();lines.push(...linesFromItems(tc.items))}
+    const r=parseLines(lines);if(!r.rows.length)throw new Error('ไม่พบรายการ (ไม่ใช่ statement SCB?)');
+    const sm=k=>r.rows.filter(x=>x.k===k).reduce((a,x)=>a+x.a,0),ok=!r.bad&&Math.abs(r.open+sm('in')-sm('out')-r.close)<.01;
+    let a=0,dp=0,o=0;r.rows.forEach(x=>{if(!x.d.startsWith('2025')){o++;return}if(ex.has(x.id)){dp++;return}ex.add(x.id);TX.push(x);a++});
+    S.files[f.name]={acct:r.acct,st:r.st,en:r.en,n:r.rows.length,open:r.open,close:r.close,ok};
+    el.innerHTML=`${ok?'✅':'⚠'} ${f.name}: เพิ่ม ${a} · ซ้ำ ${dp}${o?' · นอกปี 2568 '+o:''}${ok?'':' · ยอดไม่ลงตัว'}`;
+   }catch(e){el.innerHTML=`❌ ${f.name}: ${/Password/.test(e.name)?'ต้องใช้รหัสผ่านหรือรหัสไม่ถูกต้อง':e.message}`}
+  }
+  TX.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));prep();autoApply(TX);saveTx();save();
+  go.disabled=false;go.textContent='เสร็จแล้ว';go.onclick=()=>{d.remove();render()};
+ };
+}
+function chk(){
+ const m=[...Array(12).keys()].map(i=>{const L=TX.filter(r=>+r.d.slice(5,7)===i+1);return{n:L.length,i:L.filter(r=>r.k==='in').reduce((a,r)=>a+r.a,0),o:L.filter(r=>r.k==='out').reduce((a,r)=>a+r.a,0)}});
+ const miss=m.map((x,i)=>x.n?0:i+1).filter(Boolean);
+ const fs=Object.entries(S.files||{}).sort((a,b)=>(a[1].acct+a[1].st).localeCompare(b[1].acct+b[1].st));
+ const gaps=[];fs.forEach(([n,f],i)=>{const p=fs[i-1];if(p&&p[1].acct===f.acct&&Math.abs(p[1].close-f.open)>.01)gaps.push(p[0]+' → '+n)});
+ const badf=fs.filter(([n,f])=>!f.ok).map(x=>x[0]),un=TX.filter(r=>!S.cls[r.i]).length,mx=Math.max(1,...m.map(x=>x.n));
+ const is=[];if(!TX.length)is.push('ยังไม่มีข้อมูล');if(TX.length&&miss.length)is.push('ไม่มีรายการเดือน '+miss.map(x=>MN[x]).join(' '));gaps.forEach(g=>is.push('ยอดยกมาไม่ต่อกัน (อาจขาดไฟล์): '+g));badf.forEach(n=>is.push('ยอดไม่ลงตัว: '+n));
+ app.innerHTML=`<header><h1>ความครบถ้วนของข้อมูล</h1><p>${TX.length?TX[0].d+' ถึง '+TX[TX.length-1].d:'—'}</p></header><div style="height:12px"></div>
+ <div class="card" style="border-color:${is.length?'var(--wn)':'var(--ac)'}"><h3>${is.length?'⚠ ควรตรวจสอบ':'✅ ข้อมูลครบ ยอดทุกไฟล์ลงตัว'}</h3>${is.map(x=>`<p class="note">• ${x}</p>`).join('')}${is.length?'':'<p class="note">ครบ 12 เดือน รอยต่อยอดยกมาต่อกัน ทุกรายการตรวจกับยอดคงเหลือแล้ว</p>'}<button class="btn" id="up">⬆ อัปโหลดไฟล์เพิ่ม</button></div>
+ <div class="card"><h3>รายเดือน</h3>${m.map((x,i)=>`<div class="kv"><span>${MN[i+1]}</span><span style="flex:1;margin:0 10px"><div class="bar" style="margin:9px 0"><i style="width:${x.n/mx*100}%;${x.n?'':'background:var(--wn)'}"></i></div></span><b style="min-width:70px;text-align:right">${x.n?B(x.n)+' รายการ':'ไม่มี'}</b></div>`).join('')}</div>
+ <div class="card"><h3>ไฟล์ที่อัปโหลด</h3>${fs.map(([n,f])=>`<div class="kv"><span style="font-size:12px">${f.ok?'✅':'⚠'} ${n}<br><span class="note">${f.st} – ${f.en} · ${B(f.n)} รายการ</span></span></div>`).join('')||'<p class="note">ยังไม่มี</p>'}</div>
+ <div class="card"><h3>การจัดหมวด</h3><div class="kv"><span>จัดแล้ว</span><b>${B(TX.length-un)} / ${B(TX.length)}</b></div><div class="bar"><i style="width:${TX.length?(1-un/TX.length)*100:0}%"></i></div></div>`;
+ $('#up').onclick=upSheet;
+}
+function dl(n,t,ty){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+function openSave(){
+ const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+ i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='tax68'||!Array.isArray(j.tx))throw 0;if(TX.length&&!confirm('แทนที่ข้อมูลปัจจุบันด้วยไฟล์ save?'))return;TX=j.tx;S=Object.assign({cls:{},auto:{},files:{},cfg:S.cfg},j.s);prep();save();saveTx();tab='list';document.querySelectorAll('.sheet').forEach(e=>e.remove());render();alert('เปิดไฟล์ save แล้ว')}catch(e){alert('ไฟล์ save ไม่ถูกต้อง')}};
+ i.click();
+}
+function summaryHtml(){
+ const x=calc('actual'),fl=calc('flat'),sc=(f)=>TX.filter(f).reduce((a,r)=>a+r.a,0),tin=sc(r=>r.k==='in'),tout=sc(r=>r.k==='out'),oi=sc(r=>S.cls[r.i]==='s_own'&&r.k==='in'),oo=sc(r=>S.cls[r.i]==='s_own'&&r.k==='out');
+ const tr=(a,b,c)=>`<tr><td>${a}</td><td class="n">${b}</td>${c!==undefined?`<td class="n">${c}</td>`:''}</tr>`,T=x2=>B2(x2);
+ const incR=Object.entries(x.inc).filter(e=>e[1]).map(([k,v])=>tr(CATS[k][0],T(v))).join('');
+ const exR=Object.keys(CATS).filter(k=>CATS[k][1]==='ex').map(k=>[k,sc(r=>S.cls[r.i]===k)]).filter(e=>e[1]).map(([k,v])=>tr(CATS[k][0],T(v))).join('');
+ const profit=x.gross-x.ex,pm=x.gross?profit/x.gross*100:0;
+ const mrows=[...Array(12).keys()].map(m=>{const mm=r=>+r.d.slice(5,7)===m+1,i=sc(r=>mm(r)&&S.cls[r.i]&&CATS[S.cls[r.i]][1]==='in'&&r.k==='in'),e=sc(r=>mm(r)&&S.cls[r.i]&&CATS[S.cls[r.i]][1]==='ex');return`<tr><td>${MN[m+1]}</td><td class="n">${T(i)}</td><td class="n">${T(e)}</td><td class="n">${T(i-e)}</td></tr>`}).join('');
+ const un=TX.filter(r=>!S.cls[r.i]),best=fl.tax<=x.tax?'เหมา '+S.cfg.rate+'%':'ตามจริง';
+ return`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>สรุปบัญชีภาษี 2568</title><style>body{font-family:system-ui,'Noto Sans Thai',sans-serif;max-width:520px;margin:0 auto;padding:16px;color:#1d2a24;background:#f5f1e8}h1{font-size:20px}h2{font-size:15px;margin:22px 0 6px;color:#1f5c46}table{width:100%;border-collapse:collapse;background:#fffdf8}td,th{padding:7px 8px;border-bottom:1px solid #e2dccb;font-size:13px;text-align:left}.n{text-align:right;white-space:nowrap}.t td{font-weight:700}.box{padding:12px;border-radius:12px;background:${profit>=0?'#e7f0ea':'#fbe9e4'};font-weight:700;margin-top:8px}.m{font-size:12px;color:#6b7a72;margin-top:20px}</style></head><body>
+<h1>สรุปบัญชีภาษี ปี 2568</h1><div class="m">เงินได้ 1 ม.ค. – 31 ธ.ค. 2568 · ${B(TX.length)} รายการ · สร้างเมื่อ ${new Date().toISOString().slice(0,10)}</div>
+<h2>1. เงินเข้า-ออกบัญชีธนาคาร</h2><table>${tr('เงินเข้าทั้งหมด',T(tin))}${tr('เงินออกทั้งหมด',T(tout))}${tr('โอนระหว่างบัญชีตัวเอง (เข้า)','−'+T(oi))}${tr('โอนระหว่างบัญชีตัวเอง (ออก)','−'+T(oo))}<tr class="t"><td>เงินเข้าจริง</td><td class="n">${T(tin-oi)}</td></tr><tr class="t"><td>เงินออกจริง</td><td class="n">${T(tout-oo)}</td></tr></table>
+<h2>2. รายได้ (ที่จัดหมวดแล้ว)</h2><table>${incR||tr('ยังไม่มี','')}<tr class="t"><td>รวมรายได้</td><td class="n">${T(x.gross)}</td></tr></table>
+<h2>3. ค่าใช้จ่ายตามจริง</h2><table>${exR||tr('ยังไม่มี','')}<tr class="t"><td>รวมค่าใช้จ่าย</td><td class="n">${T(x.ex)}</td></tr></table>
+<div class="box">${profit>=0?'✅ มีกำไร':'⚠ ขาดทุน'} ${T(Math.abs(profit))} บาท (${pm.toFixed(1)}% ของรายได้)<div style="font-weight:400;font-size:12px;margin-top:4px">รายได้ − ค่าใช้จ่ายตามจริง</div></div>
+<h2>4. เทียบวิธีหักค่าใช้จ่าย</h2><table><tr><th></th><th class="n">เหมา ${S.cfg.rate}%</th><th class="n">ตามจริง</th></tr>${tr('ค่าใช้จ่ายที่หัก',T(fl.ded),T(x.ded))}${tr('เงินได้สุทธิ (หลังลดหย่อน)',T(fl.ti),T(x.ti))}${tr('ภาษีโดยประมาณ',T(fl.tax),T(x.tax))}</table><div class="box" style="background:#e7f0ea">จ่ายน้อยสุด: ${best} (ต่างกัน ${T(Math.abs(fl.tax-x.tax))} บาท)</div>
+<h2>5. ลดหย่อน</h2><table>${tr('รวมลดหย่อนทั้งหมด',T(x.alw))}</table>
+<h2>6. รายเดือน (รายการที่จัดหมวดแล้ว)</h2><table><tr><th>เดือน</th><th class="n">รายได้</th><th class="n">ค่าใช้จ่าย</th><th class="n">กำไร</th></tr>${mrows}</table>
+<p class="m">${un.length?`⚠ ยังไม่ได้จัดหมวด ${B(un.length)} รายการ (เข้า ${T(un.filter(r=>r.k==='in').reduce((a,r)=>a+r.a,0))} / ออก ${T(un.filter(r=>r.k==='out').reduce((a,r)=>a+r.a,0))}) ตัวเลขอาจเปลี่ยนเมื่อจัดครบ<br>`:''}เป็นการประมาณเพื่อเตรียมข้อมูล ไม่ใช่คำแนะนำทางภาษี</p></body></html>`;
+}
+function saveSheet(){
+ const d=document.createElement('div');d.className='sheet';const ts=new Date().toISOString().slice(0,10);
+ d.innerHTML=`<div><div style="font-weight:700">บันทึกข้อมูล</div><p class="note">ไฟล์ save ใช้เปิดต่อบนเครื่องอื่น (เก็บรายการ หมวดที่จัด และการตั้งค่า) ไฟล์สรุปไว้อ่านหรือพิมพ์</p><button class="btn" id="s1">💾 ไฟล์ save (.json)</button><button class="btn" id="s2">📄 ไฟล์สรุป (.html)</button><button class="btn" id="s3" style="background:var(--sf);color:var(--tx);border:1px solid var(--ln)">📂 เปิดไฟล์ save</button><div id="fb"></div></div>`;
+ d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d);
+ const q=s=>d.querySelector(s),run=(n,t,ty)=>{dl(n,t,ty);q('#fb').innerHTML='<p class="note" style="margin-top:10px">ถ้าไฟล์ไม่ถูกดาวน์โหลด (เช่นเปิดจากลิงก์ออนไลน์) กดคัดลอกแล้ววางเก็บไว้</p><button class="btn" id="cp">คัดลอกข้อความ</button>';q('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(t);q('#cp').textContent='คัดลอกแล้ว ✓'}catch(e){q('#cp').textContent='คัดลอกไม่ได้'}}};
+ q('#s1').onclick=()=>run('tax2568-save-'+ts+'.json',JSON.stringify({app:'tax68',v:1,saved:new Date().toISOString(),tx:TX.map(({id,d,t,k,a,b,s})=>({id,d,t,k,a,b,s})),s:S}),'application/json');
+ q('#s2').onclick=()=>run('tax2568-summary-'+ts+'.html',summaryHtml(),'text/html');
+ q('#s3').onclick=openSave;
+}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));({list,sum,chk,set})[tab]();if(tab!=='list')app.scrollTop=0}
+render();
+</script></body></html>
